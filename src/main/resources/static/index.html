@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BikeStore - Sistema de Gestión de Pedidos Asíncrono</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🚴 BikeStore - Sistema de Pedidos Asíncrono</h1>
+            <p class="subtitle">Gestión de pedidos con RabbitMQ, pagos y notificaciones por email</p>
+        </header>
+
+        <!-- Main Dashboard -->
+        <div class="dashboard">
+            <!-- Sección: Crear Pedido -->
+            <section class="card">
+                <h2>📦 Crear Nuevo Pedido</h2>
+                <form id="orderForm">
+                    <div class="form-group">
+                        <label for="orderDetails">Detalles del Pedido:</label>
+                        <textarea
+                            id="orderDetails"
+                            rows="4"
+                            placeholder="Ej: Bicicleta Mountain Bike 29' + Casco + Luces LED"
+                            required
+                        ></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span>🚀 Crear Pedido</span>
+                    </button>
+                </form>
+                <div id="orderResponse" class="response"></div>
+            </section>
+
+            <!-- Sección: Estado del Sistema -->
+            <section class="card">
+                <h2>📊 Estado del Sistema</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📮</div>
+                        <div class="stat-info">
+                            <h3>Cola de Pagos</h3>
+                            <p id="paymentQueueCount" class="stat-value">-</p>
+                            <span class="stat-label">mensajes pendientes</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📧</div>
+                        <div class="stat-info">
+                            <h3>Cola de Emails</h3>
+                            <p id="emailQueueCount" class="stat-value">-</p>
+                            <span class="stat-label">mensajes pendientes</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">☠️</div>
+                        <div class="stat-info">
+                            <h3>Dead Letter Queue</h3>
+                            <p id="dlqCount" class="stat-value">-</p>
+                            <span class="stat-label">mensajes fallidos</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3>Pedidos Creados</h3>
+                            <p id="totalOrders" class="stat-value">0</p>
+                            <span class="stat-label">en esta sesión</span>
+                        </div>
+                    </div>
+                </div>
+                <button id="refreshStats" class="btn btn-secondary">
+                    <span>🔄 Actualizar Estadísticas</span>
+                </button>
+            </section>
+
+            <!-- Sección: Log de Actividad -->
+            <section class="card">
+                <h2>📝 Log de Actividad</h2>
+                <div class="log-controls">
+                    <button id="clearLog" class="btn btn-small">🗑️ Limpiar Log</button>
+                    <label class="toggle">
+                        <input type="checkbox" id="autoScroll" checked>
+                        <span>Auto-scroll</span>
+                    </label>
+                </div>
+                <div id="activityLog" class="activity-log"></div>
+            </section>
+
+            <!-- Sección: Información del Sistema -->
+            <section class="card info-card">
+                <h2>ℹ️ Información del Sistema</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>🔧 Arquitectura:</strong>
+                        <p>Aplicación distribuida con RabbitMQ para mensajería asíncrona</p>
+                    </div>
+                    <div class="info-item">
+                        <strong>🔄 Componentes:</strong>
+                        <ul>
+                            <li><strong>Producer:</strong> API REST que recibe pedidos y los publica en RabbitMQ</li>
+                            <li><strong>Payment Worker:</strong> Procesa pagos con retry automático (3 intentos)</li>
+                            <li><strong>Email Worker:</strong> Envía notificaciones por email</li>
+                        </ul>
+                    </div>
+                    <div class="info-item">
+                        <strong>📮 Colas RabbitMQ:</strong>
+                        <ul>
+                            <li><strong>payment-queue:</strong> Cola de procesamiento de pagos</li>
+                            <li><strong>email-queue:</strong> Cola de envío de emails</li>
+                            <li><strong>dead-letter-queue:</strong> Mensajes que fallaron permanentemente</li>
+                        </ul>
+                    </div>
+                    <div class="info-item">
+                        <strong>🔁 Flujo de Trabajo:</strong>
+                        <ol>
+                            <li>Cliente crea pedido vía API REST</li>
+                            <li>Mensaje se publica en order-exchange (Fanout)</li>
+                            <li>RabbitMQ enruta a payment-queue y email-queue</li>
+                            <li>Payment Worker procesa pago (con retry si falla)</li>
+                            <li>Email Worker envía notificaciones</li>
+                            <li>Si pago falla 3 veces → Dead Letter Queue</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>BikeStore Async v1.0 - Powered by Spring Boot + RabbitMQ + Spring Retry</p>
+            <p class="status">
+                <span id="connectionStatus" class="status-indicator">●</span>
+                <span id="connectionText">Conectado al servidor</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

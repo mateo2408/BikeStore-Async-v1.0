@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BikeStore - Guía Rápida</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 { color: #2563eb; }
+        h2 { color: #374151; border-bottom: 2px solid #2563eb; padding-bottom: 10px; }
+        .step {
+            background: #f3f4f6;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #2563eb;
+            border-radius: 4px;
+        }
+        .code {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        .success { background: #d1fae5; color: #065f46; }
+        .warning { background: #fef3c7; color: #92400e; }
+        .error { background: #fee2e2; color: #991b1b; }
+        ul { line-height: 2; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🚴 BikeStore - Guía Rápida de Inicio</h1>
+        <p>Sistema de procesamiento de pedidos asíncrono con Spring Boot y RabbitMQ</p>
+    </div>
+
+    <div class="card">
+        <h2>📋 Checklist Pre-Inicio</h2>
+        <div id="checklist">
+            <div class="step">
+                <strong>1️⃣ Java 21 Instalado</strong>
+                <p id="javaStatus">Verificando...</p>
+            </div>
+            <div class="step">
+                <strong>2️⃣ RabbitMQ Corriendo</strong>
+                <p id="rabbitStatus">Verificando...</p>
+            </div>
+            <div class="step">
+                <strong>3️⃣ OrderProducerApplication Activo</strong>
+                <p id="serverStatus">Verificando...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🚀 Pasos para Iniciar</h2>
+
+        <h3>Opción 1: Desde Terminal</h3>
+        <div class="code">
+# 1. Iniciar RabbitMQ (Docker)<br>
+docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management<br>
+<br>
+# 2. En Terminal 1 - Producer API<br>
+mvn spring-boot:run -Dspring-boot.run.main-class=org.example.OrderProducerApplication<br>
+<br>
+# 3. En Terminal 2 - Payment Worker<br>
+mvn spring-boot:run -Dspring-boot.run.main-class=org.example.PaymentWorkerApplication<br>
+<br>
+# 4. En Terminal 3 - Email Worker<br>
+mvn spring-boot:run -Dspring-boot.run.main-class=org.example.EmailWorkerApplication
+        </div>
+
+        <h3>Opción 2: Desde IntelliJ IDEA</h3>
+        <ol>
+            <li>Abrir el proyecto en IntelliJ IDEA</li>
+            <li>Hacer clic derecho en <code>OrderProducerApplication.java</code> → Run</li>
+            <li>Hacer clic derecho en <code>PaymentWorkerApplication.java</code> → Run</li>
+            <li>Hacer clic derecho en <code>EmailWorkerApplication.java</code> → Run</li>
+        </ol>
+
+        <h3>Opción 3: Script Automático (macOS)</h3>
+        <div class="code">
+./start.sh
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🌐 URLs del Sistema</h2>
+        <ul>
+            <li><strong>Front-end Principal:</strong> <a href="http://localhost:8080/index.html" target="_blank">http://localhost:8080/index.html</a></li>
+            <li><strong>API REST:</strong> <a href="http://localhost:8080/" target="_blank">http://localhost:8080/</a></li>
+            <li><strong>RabbitMQ Management:</strong> <a href="http://localhost:15672" target="_blank">http://localhost:15672</a> (guest/guest)</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>🧪 Prueba Rápida con cURL</h2>
+        <div class="code">
+curl -X POST http://localhost:8080/order \<br>
+&nbsp;&nbsp;-H "Content-Type: application/json" \<br>
+&nbsp;&nbsp;-d '{"details": "Bicicleta Mountain Bike 29"}'
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📊 ¿Qué hace el sistema?</h2>
+        <ol>
+            <li><strong>Recibe pedidos</strong> vía API REST o front-end web</li>
+            <li><strong>Publica mensajes</strong> en RabbitMQ (order-exchange)</li>
+            <li><strong>Enruta automáticamente</strong> a payment-queue y email-queue</li>
+            <li><strong>Procesa pagos</strong> con reintentos automáticos (máx 3 intentos)</li>
+            <li><strong>Envía notificaciones</strong> de email</li>
+            <li><strong>Maneja fallos</strong> con Dead Letter Queue</li>
+        </ol>
+    </div>
+
+    <div class="card" style="text-align: center;">
+        <h2>🎯 ¡Todo Listo!</h2>
+        <p>Haz clic en el botón para abrir la interfaz principal</p>
+        <a href="index.html" class="btn">🚀 Abrir BikeStore Dashboard</a>
+        <a href="http://localhost:15672" target="_blank" class="btn" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+            📊 Abrir RabbitMQ Management
+        </a>
+    </div>
+
+    <script>
+        // Verificar Java (no podemos verificar directamente desde el navegador, solo mensaje)
+        document.getElementById('javaStatus').innerHTML =
+            '<span class="status warning">⚠️ Verifica manualmente: <code>java -version</code></span>';
+
+        // Verificar RabbitMQ
+        fetch('http://localhost:15672/api/overview', {
+            headers: { 'Authorization': 'Basic ' + btoa('guest:guest') }
+        })
+        .then(r => r.ok ?
+            document.getElementById('rabbitStatus').innerHTML = '<span class="status success">✅ RabbitMQ está corriendo</span>' :
+            document.getElementById('rabbitStatus').innerHTML = '<span class="status error">❌ RabbitMQ no responde</span>'
+        )
+        .catch(() => {
+            document.getElementById('rabbitStatus').innerHTML =
+                '<span class="status error">❌ RabbitMQ no está corriendo. Ejecuta: <code>docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management</code></span>';
+        });
+
+        // Verificar servidor Spring Boot
+        fetch('http://localhost:8080/')
+        .then(r => r.ok ?
+            document.getElementById('serverStatus').innerHTML = '<span class="status success">✅ OrderProducerApplication está activo</span>' :
+            document.getElementById('serverStatus').innerHTML = '<span class="status error">❌ Servidor no responde</span>'
+        )
+        .catch(() => {
+            document.getElementById('serverStatus').innerHTML =
+                '<span class="status error">❌ OrderProducerApplication no está corriendo. Inicia la aplicación primero.</span>';
+        });
+    </script>
+</body>
+</html>
+
